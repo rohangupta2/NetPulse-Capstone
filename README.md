@@ -94,6 +94,8 @@ Read and Update. It uses a temporary file and removes only its sample device.
 python -m examples.sqlite_crud_demo
 ```
 
+[Hands-on 3 screenshots and verification](docs/hands-on-3/)
+
 ## How the layers fit together
 
 - **Routes** receive HTTP requests. Central exception handlers map domain
