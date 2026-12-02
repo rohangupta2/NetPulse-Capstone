@@ -59,6 +59,19 @@ class StatusUpdate(BaseModel):
 	status: DeviceStatus
 
 
+class DeviceSummary(BaseModel):
+	total_devices: int
+	online_count: int
+	offline_count: int
+	device_types: list[DeviceType]
+
+
+class DeviceProbeResponse(BaseModel):
+	device_id: str
+	reachable: bool
+	simulated: bool
+
+
 class AlertResponse(BaseModel):
 	device_id: str
 	message: str

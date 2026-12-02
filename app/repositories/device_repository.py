@@ -1,4 +1,4 @@
-"""Device repository abstraction."""
+"""In-memory implementation of the device repository contract."""
 
 from typing import Any
 

@@ -1,11 +1,12 @@
 # NetPulse Capstone
 
-Hands-on 1 implements a FastAPI device inventory and offline alerts. Devices and
-alerts live in memory and are cleared when the server process restarts.
+NetPulse is a FastAPI device inventory with offline alerts. Hands-on 2 adds a
+device summary and a simulated async probe. Devices and alerts live in memory
+and are cleared when the server process restarts.
 
 ## Run locally
 
-Use Python 3.12. From the project folder on Linux or macOS:
+Use Python 3.11 or newer. From the project folder on Linux or macOS:
 
 ```bash
 python3 -m venv .venv
@@ -32,14 +33,40 @@ codes.
    Repeat the same status update and check that the alert count stays at one.
 5. Restart Uvicorn. Both `GET /devices` and `GET /alerts` return empty lists.
 
+## Hands-on 2 walkthrough
+
+1. Start with a fresh server. Register the example router, then register a
+   switch with `device_id` set to `SW-102`, `name` set to `Floor Switch`,
+   `device_type` set to `switch`, and `ip_address` set to `192.168.10.2`.
+2. Run `GET /devices/summary`. Expect two online devices and the sorted device
+   types `["router", "switch"]`.
+3. Set `RTR-101` to `offline`. The summary now shows one online and one
+   offline device. Repeating the status update leaves exactly one alert.
+4. Run `GET /devices/RTR-101/probe`. It returns
+   `{"device_id":"RTR-101","reachable":true,"simulated":true}`.
+   The probe waits for 0.2 seconds without contacting a device or changing its
+   status or alerts. A missing device ID returns `404`. An invalid status
+   update returns `422`.
+
+Compare waiting for three simulated probes in sequence and concurrently:
+
+```bash
+python -m examples.async_probe_demo
+```
+
+The demo prints the same three results for both runs. Concurrent waiting is
+typically faster because the three waits overlap.
+
 ## How the layers fit together
 
-- **Routes** receive HTTP requests and turn service errors into HTTP responses.
+- **Routes** receive HTTP requests. Central exception handlers map domain
+  errors to `409 Conflict` or `404 Not Found`.
 - **Models** validate request fields and define the response shapes.
 - **Service** enforces unique device IDs and detects when a device goes offline.
 - **Events** create and save a timestamped alert for each online to offline
   transition.
-- **Repository** stores devices and alerts in memory for the running process.
+- **Repository** follows the `DeviceRepository` protocol. Its current
+  implementation stores devices and alerts in memory for the running process.
 
 ## Run the service tests
 

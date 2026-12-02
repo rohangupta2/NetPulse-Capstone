@@ -89,3 +89,26 @@ def test_repeating_offline_status_does_not_duplicate_alert(service, repository, 
     service.update_status(device.device_id, update)
 
     assert repository.list_alerts() == [first_alert]
+
+
+def test_empty_device_summary(service):
+    assert service.get_device_summary().model_dump() == {
+        "total_devices": 0,
+        "online_count": 0,
+        "offline_count": 0,
+        "device_types": [],
+    }
+
+
+def test_device_summary_counts_statuses_and_sorts_unique_types(service, device):
+    service.register(device.model_copy(update={"device_id": "SW-102", "device_type": "switch"}))
+    service.register(device)
+    service.register(device.model_copy(update={"device_id": "RTR-103"}))
+    service.update_status(device.device_id, StatusUpdate(status="offline"))
+
+    assert service.get_device_summary().model_dump() == {
+        "total_devices": 3,
+        "online_count": 2,
+        "offline_count": 1,
+        "device_types": ["router", "switch"],
+    }
