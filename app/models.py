@@ -1,1 +1,49 @@
 """Pydantic models for the NetPulse application."""
+
+import ipaddress
+from datetime import datetime
+from typing import Annotated, Literal
+
+from pydantic import AfterValidator, BaseModel
+
+
+def _validate_ipv4(value: str) -> str:
+	try:
+		address = ipaddress.ip_address(value)
+	except ValueError as exc:
+		raise ValueError("ip_address must be a valid IPv4 address") from exc
+
+	if not isinstance(address, ipaddress.IPv4Address):
+		raise ValueError("ip_address must be an IPv4 address")
+
+	return str(address)
+
+
+IPv4AddressString = Annotated[str, AfterValidator(_validate_ipv4)]
+DeviceType = Literal["router", "switch", "server"]
+DeviceStatus = Literal["online", "offline"]
+
+
+class DeviceCreate(BaseModel):
+	device_id: str
+	name: str
+	device_type: DeviceType
+	ip_address: IPv4AddressString
+	status: DeviceStatus = "online"
+
+class DeviceResponse(BaseModel):
+	device_id: str
+	name: str
+	device_type: DeviceType
+	ip_address: IPv4AddressString
+	status: DeviceStatus
+
+
+class StatusUpdate(BaseModel):
+	status: DeviceStatus
+
+
+class AlertResponse(BaseModel):
+	device_id: str
+	message: str
+	timestamp: datetime
