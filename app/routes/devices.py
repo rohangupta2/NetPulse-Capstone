@@ -15,11 +15,16 @@ router = APIRouter()
 device_repository = InMemoryDeviceRepository()
 device_service = DeviceService(device_repository)
 
+# These handlers only use memory. Keeping them on the event loop lets each
+# status check, update and alert save run together without a thread interleaving.
 
 @router.post(
-	"/devices", response_model=DeviceResponse, status_code=status.HTTP_201_CREATED
+	"/devices",
+	response_model=DeviceResponse,
+	status_code=status.HTTP_201_CREATED,
+	responses={status.HTTP_409_CONFLICT: {"description": "Device ID already registered"}},
 )
-def create_device(device: DeviceCreate) -> DeviceResponse:
+async def create_device(device: DeviceCreate) -> DeviceResponse:
 	try:
 		return device_service.register(device)
 	except DeviceAlreadyExistsError as exc:
@@ -29,12 +34,16 @@ def create_device(device: DeviceCreate) -> DeviceResponse:
 
 
 @router.get("/devices", response_model=list[DeviceResponse])
-def list_devices() -> list[DeviceResponse]:
+async def list_devices() -> list[DeviceResponse]:
 	return device_service.list()
 
 
-@router.get("/devices/{device_id}", response_model=DeviceResponse)
-def get_device(device_id: str) -> DeviceResponse:
+@router.get(
+	"/devices/{device_id}",
+	response_model=DeviceResponse,
+	responses={status.HTTP_404_NOT_FOUND: {"description": "Device not found"}},
+)
+async def get_device(device_id: str) -> DeviceResponse:
 	try:
 		return device_service.get(device_id)
 	except DeviceNotFoundError as exc:
@@ -43,8 +52,12 @@ def get_device(device_id: str) -> DeviceResponse:
 		) from exc
 
 
-@router.patch("/devices/{device_id}/status", response_model=DeviceResponse)
-def update_device_status(device_id: str, update: StatusUpdate) -> DeviceResponse:
+@router.patch(
+	"/devices/{device_id}/status",
+	response_model=DeviceResponse,
+	responses={status.HTTP_404_NOT_FOUND: {"description": "Device not found"}},
+)
+async def update_device_status(device_id: str, update: StatusUpdate) -> DeviceResponse:
 	try:
 		return device_service.update_status(device_id, update)
 	except DeviceNotFoundError as exc:
@@ -54,7 +67,7 @@ def update_device_status(device_id: str, update: StatusUpdate) -> DeviceResponse
 
 
 @router.get("/alerts", response_model=list[AlertResponse])
-def list_alerts() -> list[AlertResponse]:
+async def list_alerts() -> list[AlertResponse]:
 	return device_repository.list_alerts()
 
 

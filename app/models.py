@@ -4,7 +4,7 @@ import ipaddress
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel
+from pydantic import AfterValidator, BaseModel, ConfigDict
 
 
 def _validate_ipv4(value: str) -> str:
@@ -25,6 +25,20 @@ DeviceStatus = Literal["online", "offline"]
 
 
 class DeviceCreate(BaseModel):
+	model_config = ConfigDict(
+		json_schema_extra={
+			"examples": [
+				{
+					"device_id": "RTR-101",
+					"name": "Branch Router",
+					"device_type": "router",
+					"ip_address": "192.168.10.1",
+					"status": "online",
+				}
+			]
+		}
+	)
+
 	device_id: str
 	name: str
 	device_type: DeviceType
@@ -40,6 +54,8 @@ class DeviceResponse(BaseModel):
 
 
 class StatusUpdate(BaseModel):
+	model_config = ConfigDict(json_schema_extra={"examples": [{"status": "offline"}]})
+
 	status: DeviceStatus
 
 

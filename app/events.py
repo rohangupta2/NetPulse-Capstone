@@ -1,10 +1,18 @@
 """Application event definitions and handling."""
 
+from datetime import datetime, timezone
+
+from app.models import AlertResponse
 from app.repositories.device_repository import InMemoryDeviceRepository
 
 
 def create_offline_alert(
 	repository: InMemoryDeviceRepository, device_id: str
 ) -> None:
-	# TODO: Create and store an alert for the device going offline.
-	pass
+	repository.save_alert(
+		AlertResponse(
+			device_id=device_id,
+			message=f"Device '{device_id}' went offline",
+			timestamp=datetime.now(timezone.utc),
+		)
+	)
