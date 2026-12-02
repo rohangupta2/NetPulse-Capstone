@@ -57,6 +57,8 @@ python -m examples.async_probe_demo
 The demo prints the same three results for both runs. Concurrent waiting is
 typically faster because the three waits overlap.
 
+[Swagger screenshot showing the summary and probe endpoints](docs/hands-on-2/swagger-docs.png)
+
 ## How the layers fit together
 
 - **Routes** receive HTTP requests. Central exception handlers map domain
