@@ -1,8 +1,8 @@
 # NetPulse Capstone
 
-NetPulse is a FastAPI device inventory with offline alerts. Hands-on 2 adds a
-device summary and a simulated async probe. Devices and alerts live in memory
-and are cleared when the server process restarts.
+NetPulse is a FastAPI device inventory with offline alerts, a summary and a
+simulated async probe. Hands-on 3 stores devices and alerts in the local SQLite
+file `netpulse.db`, so they survive server restarts.
 
 ## Run locally
 
@@ -29,13 +29,14 @@ codes.
 3. Use `GET /devices` to list devices and `GET /devices/{device_id}` to look up
    `RTR-101`. A missing ID returns `404 Not Found`.
 4. Send `{"status": "offline"}` to `PATCH /devices/{device_id}/status` for
-   `RTR-101`, then call `GET /alerts`. Expect one alert on a fresh server.
+   `RTR-101`, then call `GET /alerts`. Expect one alert in a fresh database.
    Repeat the same status update and check that the alert count stays at one.
-5. Restart Uvicorn. Both `GET /devices` and `GET /alerts` return empty lists.
+5. Restart Uvicorn from the same working directory. Both `GET /devices` and
+   `GET /alerts` still return the saved records.
 
 ## Hands-on 2 walkthrough
 
-1. Start with a fresh server. Register the example router, then register a
+1. Start with an empty lab database. Register the example router, then register a
    switch with `device_id` set to `SW-102`, `name` set to `Floor Switch`,
    `device_type` set to `switch`, and `ip_address` set to `192.168.10.2`.
 2. Run `GET /devices/summary`. Expect two online devices and the sorted device
@@ -59,6 +60,40 @@ typically faster because the three waits overlap.
 
 [Swagger screenshot showing the summary and probe endpoints](docs/hands-on-2/swagger-docs.png)
 
+## Hands-on 3 persistence and runtime
+
+Uvicorn is the **ASGI server**. It accepts HTTP connections and passes requests
+to FastAPI, the **ASGI application**. ASGI supports async endpoints such as
+the simulated probe, while the older WSGI interface is synchronous. The device
+routes and the probe's database lookup run in worker threads because they use
+synchronous SQLAlchemy. The probe's simulated wait runs asynchronously.
+
+The first startup creates the SQLite tables. Each database request uses one
+session. Changes commit before the response is sent or roll back together on
+failure. An online to offline update and its alert are saved in the same
+transaction. The database file and its sidecar files are ignored by Git.
+
+To use a separate lab database, start from the NetPulse project root and run:
+
+```bash
+project_dir="$(pwd)"
+lab_dir="$(mktemp -d)"
+cd "$lab_dir"
+"$project_dir/.venv/bin/python" -m uvicorn app.main:app --app-dir "$project_dir"
+```
+
+Register the example router and switch, then take the router offline twice.
+Restart Uvicorn from the same lab directory. Before and after restarting,
+expect two devices, one offline device in the summary and one alert. The
+simulated probe leaves those results unchanged.
+
+Run the standalone CRUD demo to see a Delete operation as well as Create,
+Read and Update. It uses a temporary file and removes only its sample device.
+
+```bash
+python -m examples.sqlite_crud_demo
+```
+
 ## How the layers fit together
 
 - **Routes** receive HTTP requests. Central exception handlers map domain
@@ -67,11 +102,13 @@ typically faster because the three waits overlap.
 - **Service** enforces unique device IDs and detects when a device goes offline.
 - **Events** create and save a timestamped alert for each online to offline
   transition.
-- **Repository** follows the `DeviceRepository` protocol. Its current
-  implementation stores devices and alerts in memory for the running process.
+- **Repository** follows the `DeviceRepository` protocol. The running app uses
+  SQLite, and the in-memory implementation supports service tests.
 
-## Run the service tests
+## Run the tests
 
 ```bash
 python -m pytest -q
 ```
+
+Database tests use isolated temporary files.
