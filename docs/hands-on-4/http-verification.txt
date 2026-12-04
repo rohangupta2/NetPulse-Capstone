@@ -1,0 +1,12 @@
+Loaded a copy of the existing Hands-on 3 SQLite database.
+Swagger still advertises all eight original operations.
+201/200/409/404/422 responses, summary, probe and single alert verified.
+500 response retained request ID. Failed status and alert writes rolled back.
+.....................                                                    [100%]
+21 passed in 1.26s
+Pytest left the running demo database unchanged.
+Headless Chrome screenshot exit: 0.
+SQLite records persisted across a Uvicorn restart.
+The three live JSON events match X-Request-ID: lab-trace-401.
+Synthetic query and database error strings did not appear in Uvicorn output.
+The original Hands-on 3 SQLite file is unchanged.

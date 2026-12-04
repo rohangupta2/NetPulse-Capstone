@@ -3,3 +3,7 @@ uvicorn
 pydantic
 pytest
 SQLAlchemy>=2,<3
+structlog
+httpx
+# Recent Starlette TestClient releases prefer httpx2.
+httpx2

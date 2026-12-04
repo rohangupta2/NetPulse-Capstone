@@ -1,8 +1,10 @@
 """Device route definitions."""
 
 from fastapi import APIRouter, Depends, status
+import structlog
 
 from app.db.dependencies import DeviceServiceDependency, RepositoryDependency
+from app.logging_config import safe_label
 from app.models import (
 	AlertResponse,
 	DeviceCreate,
@@ -15,6 +17,7 @@ from app.services.probe import simulate_device_probe
 
 
 router = APIRouter()
+logger = structlog.get_logger("netpulse.routes.devices")
 
 @router.post(
 	"/devices",
@@ -25,6 +28,7 @@ router = APIRouter()
 def create_device(
 	device: DeviceCreate, device_service: DeviceServiceDependency
 ) -> DeviceResponse:
+	logger.info("device_registration_requested", device_id=safe_label(device.device_id))
 	return device_service.register(device)
 
 

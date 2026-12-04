@@ -3,17 +3,25 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
+import structlog
 from fastapi import FastAPI, Request, status
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 
 from app.db.database import engine
 from app.db.models import create_schema
+from app.logging_config import configure_logging, safe_label
+from app.request_tracing import REQUEST_ID_HEADER, RequestTracingMiddleware
 from app.routes.devices import router as devices_router
 from app.services.device_service import DeviceAlreadyExistsError, DeviceNotFoundError
 
+
+logger = structlog.get_logger("netpulse.errors")
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    configure_logging()
     await run_in_threadpool(create_schema)
     try:
         yield
@@ -22,12 +30,28 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="NetPulse", lifespan=lifespan)
+app.add_middleware(RequestTracingMiddleware)
+
+
+@app.exception_handler(Exception)
+async def handle_unexpected_error(request: Request, _exc: Exception) -> PlainTextResponse:
+    # Starlette sends this response outside the request middleware on server errors.
+    return PlainTextResponse(
+        "Internal Server Error",
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        headers={REQUEST_ID_HEADER: request.state.request_id},
+    )
 
 
 @app.exception_handler(DeviceAlreadyExistsError)
 async def handle_duplicate_device(
     _request: Request, exc: DeviceAlreadyExistsError
 ) -> JSONResponse:
+    logger.warning(
+        "device_already_exists",
+        error_type=type(exc).__name__,
+        device_id=safe_label(exc.device_id),
+    )
     return JSONResponse(
         status_code=status.HTTP_409_CONFLICT, content={"detail": str(exc)}
     )
@@ -37,6 +61,11 @@ async def handle_duplicate_device(
 async def handle_missing_device(
     _request: Request, exc: DeviceNotFoundError
 ) -> JSONResponse:
+    logger.warning(
+        "device_not_found",
+        error_type=type(exc).__name__,
+        device_id=safe_label(exc.device_id),
+    )
     return JSONResponse(
         status_code=status.HTTP_404_NOT_FOUND, content={"detail": str(exc)}
     )

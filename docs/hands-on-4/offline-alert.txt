@@ -1,0 +1,8 @@
+PATCH online -> offline: 1 new alert for RTR-401
+Repeat PATCH offline -> offline: 0 new alerts
+
+{
+  "device_id": "RTR-401",
+  "message": "Device 'RTR-401' went offline",
+  "timestamp": "2026-12-04T04:03:43.852339Z"
+}

@@ -96,6 +96,49 @@ python -m examples.sqlite_crud_demo
 
 [Hands-on 3 screenshots and verification](docs/hands-on-3/)
 
+## Hands-on 4 request tracing
+
+Run the same Uvicorn command above. Register a fresh online device through
+Swagger before running this example. Replace `RTR-401` if that ID already exists
+in your database.
+
+```bash
+curl -i -X PATCH http://127.0.0.1:8000/devices/RTR-401/status \
+  -H 'Content-Type: application/json' \
+  -H 'X-Request-ID: lab-trace-401' \
+  -d '{"status":"offline"}'
+```
+
+The response echoes `X-Request-ID`. NetPulse accepts 1 to 64 ASCII letters,
+digits, underscores or hyphens and generates an ID if the header is missing or
+invalid. Use a different request ID for each new request so you can follow one
+operation across its logs. The `device_id` identifies the saved device across
+many requests.
+
+Search the console for `lab-trace-401` to find `device_status_changed`,
+`offline_alert_created` and `request_completed`. A completion record looks
+like this:
+
+```json
+{"event":"request_completed","level":"info","timestamp":"2026-12-04T00:00:00Z","request_id":"lab-trace-401","method":"PATCH","path":"/devices/{device_id}/status","status_code":200,"duration_ms":2.31}
+```
+
+- **INFO** records business changes after the database commit and one completion
+  per request. Repeating the offline update completes without creating an alert.
+- **WARNING** records handled missing or duplicate device errors. **ERROR**
+  records unexpected failures with the exception type and stack locations.
+- Application logs use route templates when available and omit query strings,
+  request bodies, credentials and raw exception text. The case-insensitive
+  redactor masks top-level `password`, `token`, `api_key`, `authorization` and
+  `secret` fields. Treat it as a last resort. Keep personal data, whole bodies
+  and nested credentials out of event fields.
+
+Uvicorn startup and access lines are plain text. You can use `--no-access-log`
+to rely on the JSON completion records. Synchronous SQLAlchemy still runs in
+worker threads, and the probe still waits asynchronously.
+
+[Hands-on 4 screenshot and verification](docs/hands-on-4/)
+
 ## How the layers fit together
 
 - **Routes** receive HTTP requests. Central exception handlers map domain

@@ -1,0 +1,11 @@
+PATCH /devices/RTR-401/status
+HTTP/1.1 200 OK
+X-Request-ID: lab-trace-401
+
+{
+  "device_id": "RTR-401",
+  "name": "Branch Router",
+  "device_type": "router",
+  "ip_address": "192.168.10.41",
+  "status": "offline"
+}
