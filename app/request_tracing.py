@@ -15,6 +15,12 @@ from app.logging_config import collect_workflow_events, safe_label
 
 logger = structlog.get_logger("netpulse.http")
 REQUEST_ID_HEADER = "X-Request-ID"
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Cache-Control": "no-store",
+}
 
 
 class RequestTracingMiddleware:
@@ -40,7 +46,9 @@ class RequestTracingMiddleware:
                 nonlocal status_code
                 if message["type"] == "http.response.start":
                     status_code = message["status"]
-                    MutableHeaders(scope=message)[REQUEST_ID_HEADER] = request_id
+                    headers = MutableHeaders(scope=message)
+                    headers.update(SECURITY_HEADERS)
+                    headers[REQUEST_ID_HEADER] = request_id
                     # Function-scoped DB dependencies have committed by this point.
                     if 200 <= status_code < 300:
                         for event_logger, event, fields in events:

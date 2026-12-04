@@ -39,8 +39,8 @@ class DeviceCreate(BaseModel):
 		}
 	)
 
-	device_id: str
-	name: str
+	device_id: str = Field(max_length=64)
+	name: str = Field(max_length=120)
 	device_type: DeviceType
 	ip_address: IPv4AddressString
 	status: DeviceStatus = "online"
@@ -64,7 +64,7 @@ class DeviceResponse(BaseModel):
 class DeviceListQuery(BaseModel):
 	status: DeviceStatus | None = None
 	device_type: DeviceType | None = None
-	search: str | None = Field(default=None, description="Case-insensitive device name search")
+	search: str | None = Field(default=None, max_length=120, description="Case-insensitive device name search")
 	limit: int | None = Field(default=None, ge=1, le=100)
 	offset: int | None = Field(default=None, ge=0)
 

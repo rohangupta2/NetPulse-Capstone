@@ -7,3 +7,6 @@ structlog
 httpx
 # Recent Starlette TestClient releases prefer httpx2.
 httpx2
+PyJWT>=2.10.1,<3
+pwdlib[argon2]>=0.2,<1
+python-dotenv>=1.1,<2

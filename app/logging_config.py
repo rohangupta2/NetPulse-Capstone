@@ -12,7 +12,10 @@ import structlog
 from structlog.typing import EventDict, WrappedLogger
 
 
-_SENSITIVE_FIELDS = {"password", "token", "api_key", "authorization", "secret"}
+_SENSITIVE_FIELDS = {
+    "password", "hashed_password", "token", "access_token", "api_key", "authorization",
+    "secret", "jwt_secret_key", "demo_admin_password", "demo_viewer_password",
+}
 _SAFE_LABEL = re.compile(r"[A-Za-z0-9_-]{1,64}")
 _WorkflowEvent = tuple[structlog.stdlib.BoundLogger, str, dict[str, object]]
 _workflow_events: ContextVar[list[_WorkflowEvent] | None] = ContextVar(

@@ -1,3 +1,4 @@
+import { ApiError, type ApiRequest } from './api'
 import { DEVICE_TYPES, type Device } from './devices'
 
 type StatusCounts = { online: number; offline: number }
@@ -63,11 +64,9 @@ function isAnalytics(value: unknown): value is DeviceAnalytics {
     Array.isArray(value.latest_alerts) && value.latest_alerts.every(isLatestAlert)
 }
 
-export async function fetchAnalytics(signal: AbortSignal): Promise<DeviceAnalytics> {
-  const response = await fetch('/analytics/devices', {
-    signal, headers: { Accept: 'application/json' },
-  })
-  if (!response.ok) throw new Error('Analytics request failed')
+export async function fetchAnalytics(request: ApiRequest, signal: AbortSignal): Promise<DeviceAnalytics> {
+  const response = await request('/analytics/devices', { signal })
+  if (!response.ok) throw new ApiError(response, 'Couldn’t load analytics.')
   const result: unknown = await response.json()
   if (!isAnalytics(result)) throw new Error('Unexpected analytics response')
   return result

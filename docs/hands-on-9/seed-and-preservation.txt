@@ -1,0 +1,15 @@
+First run
+$ python -m scripts.seed_users
+Created users: 2 (admin, viewer)
+Skipped existing users: 0 (none)
+
+Second run
+$ python -m scripts.seed_users
+Created users: 0 (none)
+Skipped existing users: 2 (admin, viewer)
+
+SQLite backup and working database passed integrity checks.
+Preserved all 15 devices and 4 alerts row for row.
+Users verified (username / role / active):
+  admin / admin / True
+  viewer / viewer / True

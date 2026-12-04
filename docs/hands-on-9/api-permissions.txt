@@ -1,0 +1,24 @@
+GET /devices (no credentials) → HTTP 401
+WWW-Authenticate: Bearer
+{"detail": "Invalid credentials"}
+
+GET /devices (invalid credentials) → HTTP 401
+WWW-Authenticate: Bearer
+{"detail": "Invalid credentials"}
+
+POST /auth/login (admin) → HTTP 200
+GET /auth/me (admin) → HTTP 200
+{"username": "admin", "role": "admin", "is_active": true}
+
+POST /auth/login (viewer) → HTTP 200
+GET /auth/me (viewer) → HTTP 200
+{"username": "viewer", "role": "viewer", "is_active": true}
+
+POST /devices (viewer) → HTTP 403
+{"detail": "Admin permission required"}
+
+POST /devices (admin) → HTTP 201
+PATCH /devices/H9-API-DEMO/status (viewer) → HTTP 403
+{"detail": "Admin permission required"}
+
+PATCH /devices/H9-API-DEMO/status (admin) → HTTP 200

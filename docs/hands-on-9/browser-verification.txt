@@ -1,0 +1,3 @@
+Live API returned 401 for missing/invalid credentials, 403 for Viewer writes, 201/200 for Admin writes.
+Chrome verified Admin add/status, Viewer read-only controls, 403 messaging, logout, refresh, 401 sign-out and mobile layout. No browser storage contained session data.
+Live write checks used a disposable database. The working NetPulse database was unchanged during verification.

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { ApiError, type ApiRequest } from './api'
 import {
   DEVICE_TYPES,
   registerDevice,
@@ -15,9 +16,11 @@ function validIpv4(address: string) {
 }
 
 export function AddDeviceDialog({
+  request,
   onDismiss,
   onRegistered,
 }: {
+  request: ApiRequest
   onDismiss: () => void
   onRegistered: (device: Device) => void
 }) {
@@ -80,7 +83,7 @@ export function AddDeviceDialog({
 
     setSubmitting(true)
     try {
-      const registered = await registerDevice({
+      const registered = await registerDevice(request, {
         device_id: id, name, device_type: type, ip_address: address,
       })
       dialog.current?.close()
@@ -90,7 +93,7 @@ export function AddDeviceDialog({
         setErrors(error.fields)
         setMessage(error.message)
       } else {
-        setMessage('Couldn’t save the device. Try again.')
+        setMessage(error instanceof ApiError ? error.message : 'Couldn’t save the device. Try again.')
       }
     } finally {
       setSubmitting(false)
@@ -111,7 +114,7 @@ export function AddDeviceDialog({
           <div className="device-field">
             <label htmlFor="add-device-id">Device ID</label>
             <input
-              id="add-device-id" name="device_id" required placeholder="RTR-106"
+              id="add-device-id" name="device_id" required maxLength={64} placeholder="RTR-106"
               onChange={() => clearFieldError('device_id')} {...fieldFeedback('device_id')}
             />
             {fieldError('device_id')}
@@ -119,7 +122,7 @@ export function AddDeviceDialog({
           <div className="device-field">
             <label htmlFor="add-name">Device name</label>
             <input
-              id="add-name" name="name" required placeholder="Chennai-Edge-Router"
+              id="add-name" name="name" required maxLength={120} placeholder="Chennai-Edge-Router"
               onChange={() => clearFieldError('name')} {...fieldFeedback('name')}
             />
             {fieldError('name')}

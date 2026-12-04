@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
+import { ApiError, type ApiRequest } from './api'
 import { fetchAnalytics, type DeviceAnalytics } from './analytics'
 import './analytics.css'
 
 type AnalyticsResult =
   | { version: number; attempt: number; data: DeviceAnalytics }
-  | { version: number; attempt: number; error: true }
+  | { version: number; attempt: number; error: string }
 
 const alertTime = new Intl.DateTimeFormat('en-GB', {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC',
@@ -91,22 +92,23 @@ function AlertAnalyticsPanel({ data }: { data: DeviceAnalytics }) {
   )
 }
 
-export function AnalyticsPanels({ version }: { version: number }) {
+export function AnalyticsPanels({ request, version }: { request: ApiRequest; version: number }) {
   const [attempt, setAttempt] = useState(0)
   const [result, setResult] = useState<AnalyticsResult>()
 
   useEffect(() => {
     const controller = new AbortController()
-    fetchAnalytics(controller.signal).then(
+    fetchAnalytics(request, controller.signal).then(
       (data) => {
         if (!controller.signal.aborted) setResult({ version, attempt, data })
       },
-      () => {
-        if (!controller.signal.aborted) setResult({ version, attempt, error: true })
+      (error) => {
+        if (!controller.signal.aborted) setResult({ version, attempt, error: error instanceof ApiError
+          ? error.message : 'Couldn’t load analytics.' })
       },
     )
     return () => controller.abort()
-  }, [version, attempt])
+  }, [request, version, attempt])
 
   if (!result || result.version !== version || result.attempt !== attempt) {
     return <p className="analytics-panel analytics-state" role="status">Loading analytics…</p>
@@ -114,7 +116,7 @@ export function AnalyticsPanels({ version }: { version: number }) {
   if ('error' in result) {
     return (
       <div className="analytics-panel analytics-state analytics-error">
-        <span role="alert">Couldn’t load analytics.</span>
+        <span role="alert">{result.error}</span>
         <button className="secondary-button" type="button" onClick={() => setAttempt((value) => value + 1)}>
           Retry analytics
         </button>

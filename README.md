@@ -12,10 +12,12 @@ Use Python 3.11 or newer. From the project folder on Linux or macOS:
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m uvicorn app.main:app --reload
 ```
 
-Open [Swagger UI](http://127.0.0.1:8000/docs) to try the requests.
+Before the first authenticated run, [back up SQLite and seed the local accounts](#hands-on-9-netpulse-sign-in).
+Open [Swagger UI](http://127.0.0.1:8001/docs), run `POST /auth/login` with a local
+account, and paste the returned access token into **Authorize** to try protected requests.
+Use the admin account for the write examples below.
 [`/openapi.json`](http://127.0.0.1:8000/openapi.json) is the machine-readable
 description Swagger uses to display the routes, request examples, and response
 codes.
@@ -79,7 +81,8 @@ To use a separate lab database, start from the NetPulse project root and run:
 project_dir="$(pwd)"
 lab_dir="$(mktemp -d)"
 cd "$lab_dir"
-"$project_dir/.venv/bin/python" -m uvicorn app.main:app --app-dir "$project_dir"
+PYTHONPATH="$project_dir" "$project_dir/.venv/bin/python" -m scripts.seed_users
+"$project_dir/.venv/bin/python" -m uvicorn app.main:app --app-dir "$project_dir" --port 8001
 ```
 
 Register the example router and switch, then take the router offline twice.
@@ -100,13 +103,18 @@ python -m examples.sqlite_crud_demo
 
 Run the same Uvicorn command above. Register a fresh online device through
 Swagger before running this example. Replace `RTR-401` if that ID already exists
-in your database.
+in your database. Set `NETPULSE_ACCESS_TOKEN` to your local admin access token
+with a hidden shell prompt before sending the request.
 
 ```bash
-curl -i -X PATCH http://127.0.0.1:8000/devices/RTR-401/status \
-  -H 'Content-Type: application/json' \
-  -H 'X-Request-ID: lab-trace-401' \
-  -d '{"status":"offline"}'
+read -rs NETPULSE_ACCESS_TOKEN
+printf 'Authorization: Bearer %s\n' "$NETPULSE_ACCESS_TOKEN" |
+  curl -i -X PATCH http://127.0.0.1:8001/devices/RTR-401/status \
+    -H @- \
+    -H 'Content-Type: application/json' \
+    -H 'X-Request-ID: lab-trace-401' \
+    -d '{"status":"offline"}'
+unset NETPULSE_ACCESS_TOKEN
 ```
 
 The response echoes `X-Request-ID`. NetPulse accepts 1 to 64 ASCII letters,
@@ -141,13 +149,14 @@ worker threads, and the probe still waits asynchronously.
 
 ## Hands-on 5 device dashboard
 
-From the project root with the Python environment activated, seed the existing
-SQLite database and start the backend:
+From the project root with the Python environment activated, complete the
+[Hands-on 9 account setup](#hands-on-9-netpulse-sign-in) before seeding the device
+inventory and starting the backend:
 
 ```bash
 python scripts/seed_devices.py
 python scripts/seed_devices.py
-python -m uvicorn app.main:app --reload
+python -m uvicorn app.main:app --reload --port 8001
 ```
 
 The seed script uses the 15 lab records and skips any IP already in the
@@ -166,7 +175,7 @@ npm run dev
 
 Open the [React dashboard](http://127.0.0.1:5173/). Use Node 20.19 or newer
 in the Node 20 release line, or Node 22.12 or newer. Vite proxies the
-dashboard's `GET /devices` request to FastAPI on port 8000. The dashboard
+dashboard's authenticated requests to FastAPI on port 8001. The dashboard
 derives its counts and table from the same response, so existing devices
 are visible alongside the seeded records.
 
@@ -195,7 +204,7 @@ three summary cards always count all devices.
 
 ## Hands-on 7 SQLite analytics
 
-Start NetPulse as in Hands-on 5. Open [Swagger](http://127.0.0.1:8000/docs)
+Start NetPulse as in Hands-on 5. Open [Swagger](http://127.0.0.1:8001/docs)
 and run `GET /analytics/devices`, then open the React dashboard to see device
 distribution, alert totals, devices with repeated alerts, and up to five recent
 alerts. Add Device refreshes the analytics. Inventory filters only affect the
@@ -240,6 +249,53 @@ dependencies, apply migrations and seed demo devices. Django serves the
 dashboard on port `8085` and uses `django-example/db.sqlite3`.
 
 [Hands-on 8 screenshots and verification](django-example/docs/hands-on-8/README.md)
+
+## Hands-on 9 NetPulse sign-in
+
+Run this from the FastAPI and React project root. With the backend stopped,
+back up any existing `netpulse.db` before the first run. The optional backup
+command below uses SQLite’s backup API and verifies the copy with `integrity_check`.
+
+```bash
+python -c "from pathlib import Path; from scripts.seed_demo_alerts import backup_database; print(backup_database(Path('netpulse.db'), Path('.netpulse-backups')))"
+```
+
+Copy `.env.example` to `.env` if `.env` is absent. In your local editor, set
+`DEMO_ADMIN_PASSWORD` and `DEMO_VIEWER_PASSWORD` to distinct passwords of at least
+12 characters. `JWT_SECRET_KEY` may be empty for a fresh random key on each
+server start, or you can set a strong random key of at least 32 bytes locally.
+Install the root requirements before running these commands.
+
+```bash
+python -m scripts.seed_users
+python -m scripts.seed_users
+python -m uvicorn app.main:app --reload --port 8001
+```
+
+The first seed creates any missing `admin` and `viewer` accounts. The second
+skips the existing accounts without changing their passwords or roles. Startup
+adds the `users` table through SQLAlchemy and preserves the device and alert rows.
+
+In another terminal, start the frontend from the project root:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Open [NetPulse](http://127.0.0.1:5173/) and sign in with the local account.
+Admin can add devices and change status. Viewer can read inventory, alerts and
+analytics. FastAPI returns `401` for absent or invalid credentials and `403`
+for Viewer writes. Health, login and local Swagger remain public. The probe
+simulates a check without contacting a device or changing records.
+
+Argon2 stores a one-way password hash. The server signs each 30-minute JWT
+with HS256 and checks the account’s active status and current role on each
+protected request. React holds the session in memory. Reloading or logging out
+requires sign-in again.
+
+[Security assessment](SECURITY_ASSESSMENT.md) · [Hands-on 9 screenshots and verification](docs/hands-on-9/README.md)
 
 ## How the layers fit together
 

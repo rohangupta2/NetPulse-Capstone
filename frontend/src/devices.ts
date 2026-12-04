@@ -1,3 +1,5 @@
+import { ApiError, type ApiRequest } from './api'
+
 export type Device = {
   device_id: string
   name: string
@@ -32,12 +34,9 @@ function isDevice(value: unknown): value is Device {
   )
 }
 
-export async function fetchDevices(signal: AbortSignal, query = ''): Promise<Device[]> {
-  const response = await fetch(query ? `/devices?${query}` : '/devices', {
-    signal,
-    headers: { Accept: 'application/json' },
-  })
-  if (!response.ok) throw new Error('Device inventory request failed')
+export async function fetchDevices(request: ApiRequest, signal: AbortSignal, query = ''): Promise<Device[]> {
+  const response = await request(query ? `/devices?${query}` : '/devices', { signal })
+  if (!response.ok) throw new ApiError(response, 'Couldn’t load devices. Check that the NetPulse API is running.')
 
   const payload: unknown = await response.json()
   if (!Array.isArray(payload) || !payload.every(isDevice)) {
@@ -61,12 +60,12 @@ function validationFields(payload: unknown): Partial<Record<RegistrationField, s
   return fields
 }
 
-export async function registerDevice(device: NewDevice): Promise<Device> {
+export async function registerDevice(request: ApiRequest, device: NewDevice): Promise<Device> {
   let response: Response
   try {
-    response = await fetch('/devices', {
+    response = await request('/devices', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(device),
     })
   } catch {
@@ -82,11 +81,20 @@ export async function registerDevice(device: NewDevice): Promise<Device> {
     const payload: unknown = await response.json().catch(() => null)
     throw new RegistrationError('Check the device details and try again.', validationFields(payload))
   }
-  if (!response.ok) throw new RegistrationError('Couldn’t save the device. Try again.')
+  if (!response.ok) throw new ApiError(response, 'Couldn’t save the device. Try again.')
 
   const payload: unknown = await response.json().catch(() => null)
   if (!isDevice(payload)) {
     throw new RegistrationError('The response couldn’t be read. Check the inventory before trying again.')
   }
   return payload
+}
+
+export async function updateDeviceStatus(request: ApiRequest, device: Device, status: Device['status']) {
+  const response = await request(`/devices/${encodeURIComponent(device.device_id)}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status }),
+  })
+  if (!response.ok) throw new ApiError(response, 'Couldn’t update the status. Try again.')
 }
