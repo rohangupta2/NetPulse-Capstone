@@ -1,0 +1,7 @@
+Cleanup verification on an isolated database
+SQLite backup verified: .netpulse-backups/netpulse-before-demo-20261204T043348Z-tvb4zziq.sqlite3
+Removed demo alerts: 4 | IDs: [1, 2, 3, 4]
+
+SQLite backup verified: .netpulse-backups/netpulse-before-demo-20261204T043348Z-88js7whq.sqlite3
+Removed demo alerts: 0 | IDs: []
+Device rows unchanged.

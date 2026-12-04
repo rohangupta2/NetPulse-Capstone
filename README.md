@@ -193,6 +193,44 @@ three summary cards always count all devices.
 
 [Hands-on 6 screenshots and verification](docs/hands-on-6/)
 
+## Hands-on 7 SQLite analytics
+
+Start NetPulse as in Hands-on 5. Open [Swagger](http://127.0.0.1:8000/docs)
+and run `GET /analytics/devices`, then open the React dashboard to see device
+distribution, alert totals, devices with repeated alerts, and up to five recent
+alerts. Add Device refreshes the analytics. Inventory filters only affect the
+inventory table.
+
+The queries use `devices.device_id` and `alerts.device_id` to join the
+existing tables. `GROUP BY` counts devices by type and status. A left join
+keeps devices with zero alerts. An inner join and `HAVING COUNT(alerts.id) > 1`
+find devices with repeated alerts. The recent-alert subquery selects the five
+newest rows by timestamp, then by ID if timestamps tie, before joining device
+names. Total alerts includes any historical row whose device no longer exists.
+
+To create or remove the four marked demo alerts, run the commands from the
+project root:
+
+```bash
+python -m scripts.seed_demo_alerts
+python -m scripts.seed_demo_alerts
+python -m scripts.explain_analytics
+```
+
+The script verifies a SQLite backup in `.netpulse-backups/` before each seed
+or cleanup run. The second seed run should insert zero alerts and report the
+previous demo IDs. To remove the demo alerts, run
+`python -m scripts.seed_demo_alerts --cleanup`. Cleanup matches the four exact
+reserved demo messages; it preserves devices and other alert records. Backups
+and the working database are local and ignored by Git.
+
+The query-plan script runs `PRAGMA integrity_check` and `EXPLAIN QUERY PLAN` on
+the actual SQLAlchemy queries. The lab run showed device primary-key lookups in
+the joins, and scans and temporary sorting for the grouped counts and newest
+alerts. The small dataset did not justify adding a permanent index.
+
+[Hands-on 7 screenshots and verification](docs/hands-on-7/)
+
 ## How the layers fit together
 
 - **Routes** receive HTTP requests. Central exception handlers map domain

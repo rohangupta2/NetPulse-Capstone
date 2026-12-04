@@ -1,0 +1,6 @@
+Swagger executed GET /analytics/devices with HTTP 200 and X-Request-ID.
+Dashboard matches the API: 17 devices (13 online / 4 offline), 4 alerts and 1 repeated-alert device.
+Inventory search stays separate, and registering a device refetches and updates analytics.
+Verified loading, empty and failed states, retry, and vertically stacked panels on mobile.
+Cleanup removed only the demo alerts in the isolated browser database.
+Browser checks left the local database unchanged. All Hands-on 7 checks passed.

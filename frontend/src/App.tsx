@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { AddDeviceDialog } from './AddDeviceDialog'
+import { AnalyticsPanels } from './AnalyticsPanels'
 import { type Device } from './devices'
 import { useInventory } from './useInventory'
 
@@ -42,6 +43,7 @@ export function App() {
   const [status, setStatus] = useState('')
   const [deviceType, setDeviceType] = useState('')
   const [version, setVersion] = useState(0)
+  const [analyticsVersion, setAnalyticsVersion] = useState(0)
   const [showForm, setShowForm] = useState(false)
   const [registered, setRegistered] = useState<Device>()
 
@@ -74,6 +76,7 @@ export function App() {
     setRegistered(device)
     setShowForm(false)
     reload()
+    setAnalyticsVersion((previous) => previous + 1)
   }
 
   return (
@@ -122,6 +125,8 @@ export function App() {
             <button className="secondary-button" type="button" onClick={reload}>Try again</button>
           </div>
         )}
+
+        <AnalyticsPanels version={analyticsVersion} />
 
         <section className="inventory" aria-labelledby="inventory-heading">
           <div className="inventory-heading">

@@ -1,0 +1,13 @@
+First run
+$ python -m scripts.seed_demo_alerts
+SQLite backup verified: .netpulse-backups/netpulse-before-demo-20261204T043034Z-jpy1oo8m.sqlite3
+Inserted demo alerts: 4 | IDs: [1, 2, 3, 4]
+Skipped existing demo alerts: 0 | IDs: []
+
+Second run
+$ python -m scripts.seed_demo_alerts
+SQLite backup verified: .netpulse-backups/netpulse-before-demo-20261204T043034Z-9dg3bbeq.sqlite3
+Inserted demo alerts: 0 | IDs: []
+Skipped existing demo alerts: 4 | IDs: [1, 2, 3, 4]
+
+Device rows unchanged after both runs.

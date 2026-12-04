@@ -1,0 +1,36 @@
+SQLite integrity_check: ok
+
+Device counts (AND/OR + GROUP BY)
+SELECT devices.device_type, devices.status, count(*) AS total
+FROM devices
+WHERE devices.device_type IN ('router', 'switch', 'server') AND (devices.status = 'online' OR devices.status = 'offline') GROUP BY devices.device_type, devices.status ORDER BY devices.device_type, devices.status
+  SCAN devices
+  USE TEMP B-TREE FOR GROUP BY
+
+Alert counts for all devices (LEFT OUTER JOIN)
+SELECT devices.device_id, devices.name AS device_name, devices.device_type, count(alerts.id) AS alert_count
+FROM devices LEFT OUTER JOIN alerts ON alerts.device_id = devices.device_id GROUP BY devices.device_id, devices.name, devices.device_type ORDER BY alert_count DESC, devices.device_id
+  SCAN devices USING INDEX sqlite_autoindex_devices_1
+  BLOOM FILTER ON alerts (device_id=?)
+  SEARCH alerts USING AUTOMATIC COVERING INDEX (device_id=?) LEFT-JOIN
+  USE TEMP B-TREE FOR ORDER BY
+
+Repeated alerts (INNER JOIN + HAVING)
+SELECT devices.device_id, devices.name AS device_name, devices.device_type, count(alerts.id) AS alert_count
+FROM devices JOIN alerts ON alerts.device_id = devices.device_id GROUP BY devices.device_id, devices.name, devices.device_type
+HAVING count(alerts.id) > 1 ORDER BY alert_count DESC, devices.device_id
+  SCAN alerts
+  SEARCH devices USING INDEX sqlite_autoindex_devices_1 (device_id=?)
+  USE TEMP B-TREE FOR GROUP BY
+  USE TEMP B-TREE FOR ORDER BY
+
+Latest alerts (ORDER BY + limited subquery)
+SELECT recent_alerts.alert_id, recent_alerts.device_id, recent_alerts.message, recent_alerts.timestamp, devices.name AS device_name
+FROM (SELECT alerts.id AS alert_id, alerts.device_id AS device_id, alerts.message AS message, alerts.timestamp AS timestamp
+FROM alerts ORDER BY alerts.timestamp DESC, alerts.id DESC
+ LIMIT 5 OFFSET 0) AS recent_alerts LEFT OUTER JOIN devices ON devices.device_id = recent_alerts.device_id ORDER BY recent_alerts.timestamp DESC, recent_alerts.alert_id DESC
+  CO-ROUTINE recent_alerts
+  SCAN alerts
+  USE TEMP B-TREE FOR ORDER BY
+  SCAN recent_alerts
+  SEARCH devices USING INDEX sqlite_autoindex_devices_1 (device_id=?) LEFT-JOIN

@@ -1,0 +1,172 @@
+{
+  "total_devices": 17,
+  "online_count": 13,
+  "offline_count": 4,
+  "counts_by_status": {
+    "online": 13,
+    "offline": 4
+  },
+  "counts_by_type": [
+    {
+      "online": 5,
+      "offline": 2,
+      "device_type": "router",
+      "total": 7
+    },
+    {
+      "online": 4,
+      "offline": 1,
+      "device_type": "switch",
+      "total": 5
+    },
+    {
+      "online": 4,
+      "offline": 1,
+      "device_type": "server",
+      "total": 5
+    }
+  ],
+  "total_alerts": 4,
+  "alert_counts_by_device": [
+    {
+      "device_id": "DEMO-192-168-60-12",
+      "device_name": "Branch-Router-02",
+      "device_type": "router",
+      "alert_count": 2
+    },
+    {
+      "device_id": "DEMO-10-20-60-23",
+      "device_name": "Branch-Switch-03",
+      "device_type": "switch",
+      "alert_count": 1
+    },
+    {
+      "device_id": "DEMO-192-168-60-15",
+      "device_name": "Lab-Router-05",
+      "device_type": "router",
+      "alert_count": 1
+    },
+    {
+      "device_id": "392b734e-d0d8-45b3-9847-cc055e2b1b88",
+      "device_name": "Existing main router",
+      "device_type": "router",
+      "alert_count": 0
+    },
+    {
+      "device_id": "DEMO-10-20-60-21",
+      "device_name": "Cisco-Edge-Switch-01",
+      "device_type": "switch",
+      "alert_count": 0
+    },
+    {
+      "device_id": "DEMO-10-20-60-22",
+      "device_name": "Floor-Switch-02",
+      "device_type": "switch",
+      "alert_count": 0
+    },
+    {
+      "device_id": "DEMO-10-20-60-24",
+      "device_name": "Lab-Switch-04",
+      "device_type": "switch",
+      "alert_count": 0
+    },
+    {
+      "device_id": "DEMO-10-20-60-25",
+      "device_name": "Access-Switch-05",
+      "device_type": "switch",
+      "alert_count": 0
+    },
+    {
+      "device_id": "DEMO-172-16-60-31",
+      "device_name": "App-Server-01",
+      "device_type": "server",
+      "alert_count": 0
+    },
+    {
+      "device_id": "DEMO-172-16-60-32",
+      "device_name": "Database-Server-02",
+      "device_type": "server",
+      "alert_count": 0
+    },
+    {
+      "device_id": "DEMO-172-16-60-33",
+      "device_name": "Backup-Server-03",
+      "device_type": "server",
+      "alert_count": 0
+    },
+    {
+      "device_id": "DEMO-172-16-60-34",
+      "device_name": "File-Server-04",
+      "device_type": "server",
+      "alert_count": 0
+    },
+    {
+      "device_id": "DEMO-172-16-60-35",
+      "device_name": "Monitoring-Server-05",
+      "device_type": "server",
+      "alert_count": 0
+    },
+    {
+      "device_id": "DEMO-192-168-60-11",
+      "device_name": "Cisco-Core-Router-01",
+      "device_type": "router",
+      "alert_count": 0
+    },
+    {
+      "device_id": "DEMO-192-168-60-13",
+      "device_name": "Office-Router-03",
+      "device_type": "router",
+      "alert_count": 0
+    },
+    {
+      "device_id": "DEMO-192-168-60-14",
+      "device_name": "Edge-Router-04",
+      "device_type": "router",
+      "alert_count": 0
+    },
+    {
+      "device_id": "RTR-106",
+      "device_name": "Chennai-Edge-Router",
+      "device_type": "router",
+      "alert_count": 0
+    }
+  ],
+  "repeated_alert_devices": [
+    {
+      "device_id": "DEMO-192-168-60-12",
+      "device_name": "Branch-Router-02",
+      "device_type": "router",
+      "alert_count": 2
+    }
+  ],
+  "latest_alerts": [
+    {
+      "alert_id": 4,
+      "device_id": "DEMO-10-20-60-23",
+      "device_name": "Branch-Switch-03",
+      "message": "[NetPulse H7 DEMO 04] Simulated network interruption",
+      "timestamp": "2026-12-04T04:33:43.159935Z"
+    },
+    {
+      "alert_id": 3,
+      "device_id": "DEMO-192-168-60-15",
+      "device_name": "Lab-Router-05",
+      "message": "[NetPulse H7 DEMO 03] Simulated monitoring alert",
+      "timestamp": "2026-12-04T04:32:43.159935Z"
+    },
+    {
+      "alert_id": 2,
+      "device_id": "DEMO-192-168-60-12",
+      "device_name": "Branch-Router-02",
+      "message": "[NetPulse H7 DEMO 02] Simulated follow-up check also timed out",
+      "timestamp": "2026-12-04T04:31:43.159935Z"
+    },
+    {
+      "alert_id": 1,
+      "device_id": "DEMO-192-168-60-12",
+      "device_name": "Branch-Router-02",
+      "message": "[NetPulse H7 DEMO 01] Device did not respond to a simulated check",
+      "timestamp": "2026-12-04T04:30:43.159935Z"
+    }
+  ]
+}

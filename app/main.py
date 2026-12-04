@@ -12,6 +12,7 @@ from app.db.database import engine
 from app.db.models import create_schema
 from app.logging_config import configure_logging, safe_label
 from app.request_tracing import REQUEST_ID_HEADER, RequestTracingMiddleware
+from app.routes.analytics import router as analytics_router
 from app.routes.devices import router as devices_router
 from app.services.device_service import DeviceAlreadyExistsError, DeviceNotFoundError
 
@@ -72,3 +73,4 @@ async def handle_missing_device(
 
 
 app.include_router(devices_router)
+app.include_router(analytics_router)
