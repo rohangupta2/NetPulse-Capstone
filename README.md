@@ -18,7 +18,7 @@ Before the first authenticated run, [back up SQLite and seed the local accounts]
 Open [Swagger UI](http://127.0.0.1:8001/docs), run `POST /auth/login` with a local
 account, and paste the returned access token into **Authorize** to try protected requests.
 Use the admin account for the write examples below.
-[`/openapi.json`](http://127.0.0.1:8000/openapi.json) is the machine-readable
+[`/openapi.json`](http://127.0.0.1:8001/openapi.json) is the machine-readable
 description Swagger uses to display the routes, request examples, and response
 codes.
 
@@ -35,6 +35,8 @@ codes.
    Repeat the same status update and check that the alert count stays at one.
 5. Restart Uvicorn from the same working directory. Both `GET /devices` and
    `GET /alerts` still return the saved records.
+
+[Hands-on 1 screenshots and verification](docs/hands-on-1/README.md)
 
 ## Hands-on 2 walkthrough
 
@@ -60,7 +62,10 @@ python -m examples.async_probe_demo
 The demo prints the same three results for both runs. Concurrent waiting is
 typically faster because the three waits overlap.
 
-[Swagger screenshot showing the summary and probe endpoints](docs/hands-on-2/swagger-docs.png)
+The original Hands-on 1 and 2 checkpoints stored devices and alerts in memory.
+Restarting either checkpoint clears those records. Hands-on 3 adds SQLite persistence.
+
+[Hands-on 2 screenshots and verification](docs/hands-on-2/README.md)
 
 ## Hands-on 3 persistence and runtime
 

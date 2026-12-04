@@ -1,0 +1,181 @@
+NetPulse Hands-on 2 — original checkpoint 0fb006f
+
+OpenAPI operations
+
+GET /alerts
+
+GET /devices
+
+GET /devices/summary
+
+GET /devices/{device_id}
+
+GET /devices/{device_id}/probe
+
+GET /health
+
+PATCH /devices/{device_id}/status
+
+POST /devices
+
+POST /devices -> 201
+{
+  "device_id": "RTR-101",
+  "name": "Branch Router",
+  "device_type": "router",
+  "ip_address": "192.168.10.1",
+  "status": "online"
+}
+
+POST /devices -> 201
+{
+  "device_id": "SW-102",
+  "name": "Floor Switch",
+  "device_type": "switch",
+  "ip_address": "192.168.10.2",
+  "status": "online"
+}
+
+GET /devices -> 200
+[
+  {
+    "device_id": "RTR-101",
+    "name": "Branch Router",
+    "device_type": "router",
+    "ip_address": "192.168.10.1",
+    "status": "online"
+  },
+  {
+    "device_id": "SW-102",
+    "name": "Floor Switch",
+    "device_type": "switch",
+    "ip_address": "192.168.10.2",
+    "status": "online"
+  }
+]
+
+GET /devices/summary -> 200
+{
+  "total_devices": 2,
+  "online_count": 2,
+  "offline_count": 0,
+  "device_types": [
+    "router",
+    "switch"
+  ]
+}
+
+POST /devices -> 409
+{
+  "detail": "Device 'RTR-101' is already registered"
+}
+
+GET /devices/MISSING -> 404
+{
+  "detail": "Device 'MISSING' was not found"
+}
+
+GET /alerts -> 200
+[]
+
+PATCH /devices/RTR-101/status -> 200
+{
+  "device_id": "RTR-101",
+  "name": "Branch Router",
+  "device_type": "router",
+  "ip_address": "192.168.10.1",
+  "status": "offline"
+}
+
+GET /alerts -> 200
+[
+  {
+    "device_id": "RTR-101",
+    "message": "Device 'RTR-101' went offline",
+    "timestamp": "2026-12-04T05:35:32.135311Z"
+  }
+]
+
+PATCH /devices/RTR-101/status -> 200
+{
+  "device_id": "RTR-101",
+  "name": "Branch Router",
+  "device_type": "router",
+  "ip_address": "192.168.10.1",
+  "status": "offline"
+}
+
+GET /alerts -> 200
+[
+  {
+    "device_id": "RTR-101",
+    "message": "Device 'RTR-101' went offline",
+    "timestamp": "2026-12-04T05:35:32.135311Z"
+  }
+]
+
+The second offline update did not create another alert.
+
+PATCH /devices/RTR-101/status -> 422
+{
+  "detail": [
+    {
+      "type": "literal_error",
+      "loc": [
+        "body",
+        "status"
+      ],
+      "msg": "Input should be 'online' or 'offline'",
+      "input": "unknown",
+      "ctx": {
+        "expected": "'online' or 'offline'"
+      }
+    }
+  ]
+}
+
+GET /devices/summary -> 200
+{
+  "total_devices": 2,
+  "online_count": 1,
+  "offline_count": 1,
+  "device_types": [
+    "router",
+    "switch"
+  ]
+}
+
+GET /devices/RTR-101/probe -> 200
+{
+  "device_id": "RTR-101",
+  "reachable": true,
+  "simulated": true
+}
+
+GET /devices/RTR-101 -> 200
+{
+  "device_id": "RTR-101",
+  "name": "Branch Router",
+  "device_type": "router",
+  "ip_address": "192.168.10.1",
+  "status": "offline"
+}
+
+GET /alerts -> 200
+[
+  {
+    "device_id": "RTR-101",
+    "message": "Device 'RTR-101' went offline",
+    "timestamp": "2026-12-04T05:35:32.135311Z"
+  }
+]
+
+The simulated probe left the device status and alerts unchanged.
+
+After restarting the original checkpoint server:
+
+GET /devices -> 200
+[]
+
+GET /alerts -> 200
+[]

@@ -1,0 +1,83 @@
+NetPulse Hands-on 1 — original checkpoint 3431b62
+
+OpenAPI operations
+
+GET /alerts
+
+GET /devices
+
+GET /devices/{device_id}
+
+GET /health
+
+PATCH /devices/{device_id}/status
+
+POST /devices
+
+POST /devices -> 201
+{
+  "device_id": "RTR-101",
+  "name": "Branch Router",
+  "device_type": "router",
+  "ip_address": "192.168.10.1",
+  "status": "online"
+}
+
+POST /devices -> 409
+{
+  "detail": "Device 'RTR-101' is already registered"
+}
+
+GET /devices/MISSING -> 404
+{
+  "detail": "Device 'MISSING' was not found"
+}
+
+GET /alerts -> 200
+[]
+
+PATCH /devices/RTR-101/status -> 200
+{
+  "device_id": "RTR-101",
+  "name": "Branch Router",
+  "device_type": "router",
+  "ip_address": "192.168.10.1",
+  "status": "offline"
+}
+
+GET /alerts -> 200
+[
+  {
+    "device_id": "RTR-101",
+    "message": "Device 'RTR-101' went offline",
+    "timestamp": "2026-12-04T05:35:29.550896Z"
+  }
+]
+
+PATCH /devices/RTR-101/status -> 200
+{
+  "device_id": "RTR-101",
+  "name": "Branch Router",
+  "device_type": "router",
+  "ip_address": "192.168.10.1",
+  "status": "offline"
+}
+
+GET /alerts -> 200
+[
+  {
+    "device_id": "RTR-101",
+    "message": "Device 'RTR-101' went offline",
+    "timestamp": "2026-12-04T05:35:29.550896Z"
+  }
+]
+
+The second offline update did not create another alert.
+
+After restarting the original checkpoint server:
+
+GET /devices -> 200
+[]
+
+GET /alerts -> 200
+[]
