@@ -1,6 +1,8 @@
 """Device route definitions."""
 
-from fastapi import APIRouter, Depends, status
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query, status
 import structlog
 
 from app.db.dependencies import DeviceServiceDependency, RepositoryDependency
@@ -8,6 +10,7 @@ from app.logging_config import safe_label
 from app.models import (
 	AlertResponse,
 	DeviceCreate,
+	DeviceListQuery,
 	DeviceProbeResponse,
 	DeviceResponse,
 	DeviceSummary,
@@ -33,8 +36,10 @@ def create_device(
 
 
 @router.get("/devices", response_model=list[DeviceResponse])
-def list_devices(device_service: DeviceServiceDependency) -> list[DeviceResponse]:
-	return device_service.list()
+def list_devices(
+	query: Annotated[DeviceListQuery, Query()], device_service: DeviceServiceDependency
+) -> list[DeviceResponse]:
+	return device_service.find_devices(query)
 
 
 @router.get("/devices/summary", response_model=DeviceSummary)

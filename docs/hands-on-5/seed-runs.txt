@@ -1,0 +1,7 @@
+First run
+$ python scripts/seed_devices.py
+Inserted: 15 | Skipped: 0
+
+Second run
+$ python scripts/seed_devices.py
+Inserted: 0 | Skipped: 15

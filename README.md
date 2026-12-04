@@ -139,6 +139,45 @@ worker threads, and the probe still waits asynchronously.
 
 [Hands-on 4 screenshot and verification](docs/hands-on-4/)
 
+## Hands-on 5 device dashboard
+
+From the project root with the Python environment activated, seed the existing
+SQLite database and start the backend:
+
+```bash
+python scripts/seed_devices.py
+python scripts/seed_devices.py
+python -m uvicorn app.main:app --reload
+```
+
+The seed script uses the 15 lab records and skips any IP already in the
+database. An empty database gets 15 inserts on the first run and zero on the
+second. It preserves existing records and their IDs. Offline devices seeded
+directly do not produce alerts.
+
+In a second terminal, from the project root:
+
+```bash
+cd frontend
+npm ci
+npm run build
+npm run dev
+```
+
+Open the [React dashboard](http://127.0.0.1:5173/). Use Node 20.19 or newer
+in the Node 20 release line, or Node 22.12 or newer. Vite proxies the
+dashboard's `GET /devices` request to FastAPI on port 8000. The dashboard
+derives its counts and table from the same response, so existing devices
+are visible alongside the seeded records.
+
+In Swagger, try `GET /devices` with `status`, `device_type`, a
+case-insensitive `search` for the device name, `limit` or `offset`.
+Results are sorted by device ID and returned as a JSON list. Without pagination
+all matches are returned. An offset without a limit returns at most 10 matches.
+`limit` accepts 1 through 100, and `offset` must be nonnegative.
+
+[Hands-on 5 screenshots and verification](docs/hands-on-5/)
+
 ## How the layers fit together
 
 - **Routes** receive HTTP requests. Central exception handlers map domain

@@ -1,6 +1,7 @@
 """SQLite engine and transaction lifecycle."""
 
 from collections.abc import Iterator
+from contextlib import contextmanager
 
 from fastapi import Request
 from sqlalchemy import create_engine
@@ -18,10 +19,11 @@ engine = create_engine(
 SessionLocal = sessionmaker(bind=engine)
 
 
-def get_session(request: Request) -> Iterator[Session]:
+@contextmanager
+def session_scope(*, write: bool = False) -> Iterator[Session]:
     session = SessionLocal()
     try:
-        if request.method in {"POST", "PATCH"}:
+        if write:
             # Reserve the SQLite writer lock before reading device state.
             # A competing writer then sees the previous request's committed state.
             session.connection().exec_driver_sql("BEGIN IMMEDIATE")
@@ -32,3 +34,8 @@ def get_session(request: Request) -> Iterator[Session]:
         raise
     finally:
         session.close()
+
+
+def get_session(request: Request) -> Iterator[Session]:
+    with session_scope(write=request.method in {"POST", "PATCH"}) as session:
+        yield session

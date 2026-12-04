@@ -1,11 +1,14 @@
 """Device application service."""
 
+from __future__ import annotations
+
 import structlog
 
 from app.events import create_offline_alert
 from app.logging_config import log_after_commit, safe_label
 from app.models import (
 	DeviceCreate,
+	DeviceListQuery,
 	DeviceResponse,
 	DeviceStatus,
 	DeviceSummary,
@@ -15,6 +18,7 @@ from app.repositories.contracts import DeviceRepository
 
 
 logger = structlog.get_logger("netpulse.services.devices")
+DEFAULT_PAGE_SIZE = 10
 
 
 class DeviceAlreadyExistsError(Exception):
@@ -46,6 +50,24 @@ class DeviceService:
 
 	def list(self) -> list[DeviceResponse]:
 		return self._repository.list_devices()
+
+	def find_devices(self, query: DeviceListQuery) -> list[DeviceResponse]:
+		search = (query.search or "").strip().casefold()
+		matches = sorted(
+			(
+				device for device in self.list()
+				if (query.status is None or device.status == query.status)
+				and (query.device_type is None or device.device_type == query.device_type)
+				and search in device.name.casefold()
+			),
+			key=lambda device: device.device_id,
+		)
+		if query.limit is None and query.offset is None:
+			return matches
+
+		start = query.offset or 0
+		size = query.limit if query.limit is not None else DEFAULT_PAGE_SIZE
+		return matches[start : start + size]
 
 	def get_device_summary(self) -> DeviceSummary:
 		devices = self._repository.list_devices()

@@ -4,7 +4,7 @@ import ipaddress
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, ConfigDict
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 
 def _validate_ipv4(value: str) -> str:
@@ -51,6 +51,14 @@ class DeviceResponse(BaseModel):
 	device_type: DeviceType
 	ip_address: IPv4AddressString
 	status: DeviceStatus
+
+
+class DeviceListQuery(BaseModel):
+	status: DeviceStatus | None = None
+	device_type: DeviceType | None = None
+	search: str | None = Field(default=None, description="Case-insensitive device name search")
+	limit: int | None = Field(default=None, ge=1, le=100)
+	offset: int | None = Field(default=None, ge=0)
 
 
 class StatusUpdate(BaseModel):

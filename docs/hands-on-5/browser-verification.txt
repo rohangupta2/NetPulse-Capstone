@@ -1,0 +1,8 @@
+Inserted: 15 | Skipped: 0 / Inserted: 0 | Skipped: 15
+Live API: 16 total, 12 online, 4 offline. Original UUID and fields preserved.
+Status, type, name search, pagination and all three invalid bounds verified.
+Vite GET /devices returned the same 16 SQLite records with HTTP 200.
+Executed GET /devices and the offline filter in the real Swagger UI.
+Browser observed GET /devices 200, matching cards and table, and refetched on refresh.
+Verified loading, empty, failed fetch, retry and mobile table scrolling.
+All Hands-on 5 browser and API checks passed.
