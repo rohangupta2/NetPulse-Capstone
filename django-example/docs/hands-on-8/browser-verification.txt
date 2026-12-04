@@ -1,0 +1,5 @@
+Empty state verified before seeding. Demo Admin was created through the interactive prompts.
+Overview and inventory read 15 / 11 / 4 / 5 from SQLite. Search, type/status and Clear filters worked.
+Dashboard Add Device reversed to authenticated Admin. Add, Change, Delete and Admin search/filter all worked.
+Mobile inventory keeps horizontal scrolling inside the table.
+Browser demo used disposable data. The standalone local database was unchanged by the checks.

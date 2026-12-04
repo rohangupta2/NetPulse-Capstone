@@ -1,0 +1,4 @@
+Created: 15 | Existing: 0 | Total: 15
+FastAPI /health returned 200 and /devices returned an empty list on port 8000.
+Django also returned 200 on port 8085 and displayed its 15 demo devices.
+Both servers ran concurrently with separate SQLite files in the same checkout layout.

@@ -1,0 +1,51 @@
+<section class="inventory" aria-labelledby="inventory-title">
+  <header class="inventory-heading">
+    <h2 id="inventory-title">Device inventory</h2>
+    <span class="result-count">{{ devices|length }} device{{ devices|pluralize }}</span>
+  </header>
+  <form action="{{ request.path }}" method="get" class="filters" aria-label="Device filters">
+    {% for field in filters %}
+      <div class="filter-field">
+        {{ field.label_tag }}
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <div class="filter-actions">
+      <button type="submit" class="button secondary">Apply filters</button>
+      <a class="button clear" href="{{ request.path }}">Clear filters</a>
+    </div>
+  </form>
+  {% if devices %}
+    <div class="table-scroll" role="region" aria-label="Device inventory table" tabindex="0">
+      <table class="inventory-table">
+        <thead>
+          <tr>
+            <th scope="col">Device</th>
+            <th scope="col">Type</th>
+            <th scope="col">IP address</th>
+            <th scope="col">Status</th>
+            <th scope="col">Location</th>
+            <th scope="col">Added</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for device in devices %}
+            <tr>
+              <th scope="row">{{ device.device_name }}<code>{{ device.device_id }}</code></th>
+              <td>{{ device.get_device_type_display }}</td>
+              <td class="ip"><code>{{ device.ip_address }}</code></td>
+              <td><span class="status status-{{ device.status|lower }}">{{ device.get_status_display }}</span></td>
+              <td>{{ device.location }}</td>
+              <td><time datetime="{{ device.created_at|date:'c' }}">{{ device.created_at|date:"M j, Y" }}</time></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% elif has_filters %}
+    <p class="empty">No devices match these filters.</p>
+  {% else %}
+    <p class="empty">No devices registered yet.</p>
+  {% endif %}
+</section>

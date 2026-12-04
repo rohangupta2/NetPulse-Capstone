@@ -1,0 +1,7 @@
+First run
+$ python manage.py seed_devices
+Created: 15 | Existing: 0 | Total: 15
+
+Second run
+$ python manage.py seed_devices
+Created: 0 | Existing: 15 | Total: 15

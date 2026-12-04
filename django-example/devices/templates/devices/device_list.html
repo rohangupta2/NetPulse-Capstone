@@ -1,0 +1,12 @@
+{% extends "devices/base.html" %}
+{% block title %}Devices · NetPulse{% endblock %}
+{% block content %}
+  <header class="page-heading">
+    <div>
+      <h1>Devices</h1>
+      <p>Find a device by its name, ID, IP address or location.</p>
+    </div>
+    <a class="button primary" href="{% url 'admin:devices_device_add' %}"><span aria-hidden="true">+</span> Add Device</a>
+  </header>
+  {% include "devices/_inventory.html" %}
+{% endblock %}

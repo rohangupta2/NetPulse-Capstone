@@ -231,6 +231,16 @@ alerts. The small dataset did not justify adding a permanent index.
 
 [Hands-on 7 screenshots and verification](docs/hands-on-7/)
 
+## Hands-on 8 Django device inventory
+
+Open [`django-example/`](django-example/) for the standalone Django dashboard,
+searchable inventory and Admin device management. Follow the [Django setup
+instructions](django-example/README.md) from that folder to install its
+dependencies, apply migrations and seed demo devices. Django serves the
+dashboard on port `8085` and uses `django-example/db.sqlite3`.
+
+[Hands-on 8 screenshots and verification](django-example/docs/hands-on-8/README.md)
+
 ## How the layers fit together
 
 - **Routes** receive HTTP requests. Central exception handlers map domain
