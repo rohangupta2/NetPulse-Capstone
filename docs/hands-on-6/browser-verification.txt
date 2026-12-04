@@ -1,0 +1,8 @@
+Swagger: POST /devices returned 201 and a request ID, then 409 for the duplicate.
+React: required fields and IPv4 validation, saving state, registration and full counts verified.
+React: duplicate 409, validation 422, failed network and retained form values verified.
+React: search, offline, router, combined filters, empty results, retry and Clear Filters verified.
+Observed real GET requests with the expected query parameters. Summary stayed 17 / 13 / 4.
+Mobile: usable form, contained table scrolling, Escape and return focus verified.
+React registration persisted across both browser refresh and Uvicorn restart.
+Original SQLite database is unchanged. All Hands-on 6 browser and API checks passed.

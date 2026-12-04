@@ -4,7 +4,7 @@ import ipaddress
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator
 
 
 def _validate_ipv4(value: str) -> str:
@@ -44,6 +44,14 @@ class DeviceCreate(BaseModel):
 	device_type: DeviceType
 	ip_address: IPv4AddressString
 	status: DeviceStatus = "online"
+
+	@field_validator("device_id", "name")
+	@classmethod
+	def reject_blank_text(cls, value: str) -> str:
+		if not value.strip():
+			raise ValueError("Must not be blank")
+		return value
+
 
 class DeviceResponse(BaseModel):
 	device_id: str

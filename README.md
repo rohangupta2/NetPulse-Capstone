@@ -178,6 +178,21 @@ all matches are returned. An offset without a limit returns at most 10 matches.
 
 [Hands-on 5 screenshots and verification](docs/hands-on-5/)
 
+## Hands-on 6 device management
+
+Use the same backend and frontend commands from Hands-on 5. In the dashboard,
+select **Add Device** and enter a unique device ID, name, type and valid IPv4
+address. The existing `POST /devices` endpoint saves the new device as online
+when no status is supplied. Blank IDs and names return `422`. An ID already in
+use returns `409`.
+
+Use **Search**, **Status** and **Device Type** above the inventory table.
+Search matches device names, and the controls work together through the
+backend query parameters. **Clear Filters** restores the full table, and the
+three summary cards always count all devices.
+
+[Hands-on 6 screenshots and verification](docs/hands-on-6/)
+
 ## How the layers fit together
 
 - **Routes** receive HTTP requests. Central exception handlers map domain
